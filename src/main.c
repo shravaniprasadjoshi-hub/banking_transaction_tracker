@@ -69,14 +69,14 @@ int main() {
             if (verified)
                 printf("✅ Transaction FOUND via Merkle Proof\n");
             else
-                printf("❌ Transaction NOT FOUND\n");
+                printf("Transaction NOT FOUND\n");
 
             // Free proof path
             for (int i = 0; i < path_length; i++) {
                 free(proof_path[i]);
             }
         } else {
-            printf("❌ Failed to generate Merkle proof for Transaction 1\n");
+            printf("Failed to generate Merkle proof for Transaction 1\n");
         }
 
         // Cleanup Merkle Tree
