@@ -2,9 +2,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include "../include/queue.h"
-#include "../include/merkle.h"   // 🔹 Added Merkle Tree header
+#include "../include/merkle.h"
 
-// Function to create a transaction
+// Create a transaction
 Transaction createTransaction(int customer_id, double amount, const char* date, const char* description) {
     Transaction t;
     t.transaction_id = 0;
@@ -22,10 +22,10 @@ Transaction createTransaction(int customer_id, double amount, const char* date, 
 int main() {
     printf("=== BANKING TRANSACTION TRACKER ===\n");
 
-    // 🔹 Step 1: Create queue
+    // Step 1: Create queue
     Queue* queue = createQueue(10);
 
-    // 🔹 Step 2: Add transactions
+    // Step 2: Add transactions
     Transaction t1 = createTransaction(1001, 500.0, "2024-01-15", "Salary");
     Transaction t2 = createTransaction(1002, 150.0, "2024-01-15", "ATM Withdrawal");
     Transaction t3 = createTransaction(1003, 200.0, "2024-01-16", "Transfer");
@@ -34,59 +34,60 @@ int main() {
     enqueue(queue, t2);
     enqueue(queue, t3);
 
-    // 🔹 Step 3: Display queue
+    // Step 3: Display queue
     displayQueue(queue);
 
-    // 🔹 Step 4: Display recent transactions
+    // Step 4: Display recent transactions
     displayRecentTransactions(queue, 2);
 
-    // 🔹 Step 5: Test dequeue
+    // Step 5: Test dequeue
     Transaction dequeued;
     if (dequeue(queue, &dequeued)) {
-        printf("\nDequeued: ID %d, Amount $%.2f\n", dequeued.transaction_id, dequeued.amount);
+        printf("\nDequeued: ID %d, Amount Rs%.2f\n", dequeued.transaction_id, dequeued.amount);
     }
 
-    // 🔹 Step 6: Display after dequeue
+    // Step 6: Display after dequeue
     displayQueue(queue);
 
-    // =========================================================
-    // 🔹 Step 7: Build Merkle Tree for current transactions
-    // =========================================================
+    // Step 7: Build Merkle Tree
     printf("\n=== Building Merkle Tree ===\n");
+    MerkleTree* tree = build_merkle_tree(queue);
+    if (tree && tree->root) {
+        char* root_hash = get_merkle_root(tree);
+        printf("Merkle Root: %s\n", root_hash);
 
-    int count = getQueueSize(queue);
-    if (count > 0) {
-        Transaction* txList = malloc(count * sizeof(Transaction));
+        // Step 8: Verify transaction using Merkle proof
+        printf("\n=== Verifying Transaction 1 via Merkle Proof ===\n");
+        char* proof_path[10];  // Adjust size if needed
+        int path_length = 0;
 
-        // Copy all transactions from queue into array
-        QueueNode* current = queue->front;
-        for (int i = 0; i < count && current != NULL; i++) {
-            txList[i] = current->data;
-            current = current->next;
+        if (generate_merkle_proof(queue, 1, proof_path, &path_length)) {
+            char tx_hash[65];
+            calculate_transaction_hash(&t1, tx_hash);
+
+            int verified = validate_merkle_proof(tx_hash, proof_path, path_length, root_hash);
+            if (verified)
+                printf("✅ Transaction FOUND via Merkle Proof\n");
+            else
+                printf("❌ Transaction NOT FOUND\n");
+
+            // Free proof path
+            for (int i = 0; i < path_length; i++) {
+                free(proof_path[i]);
+            }
+        } else {
+            printf("❌ Failed to generate Merkle proof for Transaction 1\n");
         }
 
-        // Build Merkle Tree
-        MerkleNode* root = buildMerkleTree(txList, count);
-
-        // Display the Merkle Root
-        printf("Merkle Root: %s\n", root->hash);
-
-        // ✅ Verify a transaction inside the tree
-        printf("\nVerifying Transaction 1...\n");
-        int verified = verifyTransactionInTree(root, txList[0], count);
-        if (verified)
-            printf("✅ Transaction FOUND in Merkle Tree\n");
-        else
-            printf("❌ Transaction NOT FOUND\n");
-
-        // Free memory
-        freeMerkleTree(root);
-        free(txList);
+        // Cleanup Merkle Tree
+        free_merkle_tree(tree->root);
+        free(tree);
+        free(root_hash);
     } else {
         printf("No transactions to build Merkle Tree.\n");
     }
 
-    // 🔹 Step 8: Cleanup
+    // Step 9: Cleanup
     freeQueue(queue);
     printf("\nProgram completed successfully!\n");
 
