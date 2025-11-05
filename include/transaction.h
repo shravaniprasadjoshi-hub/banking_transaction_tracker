@@ -4,7 +4,7 @@
 #define MAX_DESCRIPTION_LENGTH 100
 #define DATE_LENGTH 11
 
-typedef struct {
+typedef struct Transaction{
     int transaction_id;
     int customer_id;
     double amount;
