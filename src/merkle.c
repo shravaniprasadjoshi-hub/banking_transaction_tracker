@@ -35,7 +35,7 @@ MerkleNode* create_merkle_node(const char* hash) {
     MerkleNode* node = (MerkleNode*)malloc(sizeof(MerkleNode));
     if (node == NULL) 
         return NULL;
-    strcpy(node->hash, hash, 64);
+    strncpy(node->hash, hash, 64);
     node->hash[64] = '\0';
     node->left = NULL;
     node->right = NULL;

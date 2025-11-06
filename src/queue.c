@@ -79,7 +79,7 @@ void displayQueue(Queue* queue) {
     QueueNode* current = queue->front;
     while (current != NULL) {
         Transaction t = current->data;
-        printf("| %2d | %10d | Rs%8.2f | %-10s | %-30s |\n",
+        printf("| %2d | %10d | Rs%8.2f | %-10s | %-30s \n",
                t.transaction_id, t.customer_id, t.amount, t.date, t.description);
         current = current->next;
     }
@@ -101,7 +101,7 @@ void displayRecentTransactions(Queue* queue, int n) {
     while (current != NULL) {
         if (current_index >= start_index) {
             Transaction t = current->data;
-            printf("| %2d | %10d | Rs%8.2f | %-10s | %-30s |\n",
+            printf("| %2d | %10d | Rs%8.2f | %-10s | %-30s \n",
                    t.transaction_id, t.customer_id, t.amount, t.date, t.description);
         }
         current_index++;
