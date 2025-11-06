@@ -73,6 +73,9 @@ void displayQueue(Queue* queue) {
         return;
     }
     printf("\n=== ALL TRANSACTIONS ===\n");
+    printf("| ID | Customer ID | Amount    | Date       | Description\n");
+    printf("|----|-------------|-----------|------------|------------\n");
+
     QueueNode* current = queue->front;
     while (current != NULL) {
         Transaction t = current->data;
@@ -89,6 +92,8 @@ void displayRecentTransactions(Queue* queue, int n) {
     }
     if (n > queue->size) n = queue->size;
     printf("\n=== LAST %d TRANSACTIONS ===\n", n);
+    printf("| ID | Customer ID | Amount    | Date       | Description\n");
+    printf("|----|-------------|-----------|------------|------------\n");
     int total = queue->size;
     int start_index = total - n;
     int current_index = 0;
@@ -114,3 +119,4 @@ Transaction* getTransactionAt(Queue* queue, int index) {
     }
     return (current != NULL) ? &(current->data) : NULL;
 }
+
