@@ -3,6 +3,8 @@
 #include <string.h>
 #include "../include/queue.h"
 #include "../include/merkle.h"
+#include "../include/verification.h"
+#include "../include/verification_rules.h"
 
 // Create a transaction
 Transaction createTransaction(int customer_id, double amount, const char* date, const char* description) {
@@ -40,44 +42,28 @@ int main() {
     // Step 4: Display recent transactions
     displayRecentTransactions(queue, 2);
 
-    // Step 5: Test dequeue
-    Transaction dequeued;
-    if (dequeue(queue, &dequeued)) {
-        printf("\nDequeued: ID %d, Amount Rs%.2f\n", dequeued.transaction_id, dequeued.amount);
-    }
-
-    // Step 6: Display after dequeue
-    displayQueue(queue);
-
-    // Step 7: Build Merkle Tree
+    // Step 5: Build merkle tree
     printf("\n=== Building Merkle Tree ===\n");
     MerkleTree* tree = build_merkle_tree(queue);
-    if (tree && tree->root) {
+    if (tree && tree->root) 
+    {
         char* root_hash = get_merkle_root(tree);
         printf("Merkle Root: %s\n", root_hash);
 
-        // Step 8: Verify transaction using Merkle proof
-        printf("\n=== Verifying Transaction 1 via Merkle Proof ===\n");
-        char* proof_path[10];  // Adjust size if needed
-        int path_length = 0;
+        // Step 6: Verify transaction before dequeue
+        printf("\n=== Verifying Transaction 1 Before Dequeue ===\n");
+        VerificationResult result = verify_transaction_validity(queue, root_hash, 1);
+        print_verification_result(result);
 
-        if (generate_merkle_proof(queue, 1, proof_path, &path_length)) {
-            char tx_hash[65];
-            calculate_transaction_hash(&t1, tx_hash);
-
-            int verified = validate_merkle_proof(tx_hash, proof_path, path_length, root_hash);
-            if (verified)
-                printf("✅ Transaction FOUND via Merkle Proof\n");
-            else
-                printf("Transaction NOT FOUND\n");
-
-            // Free proof path
-            for (int i = 0; i < path_length; i++) {
-                free(proof_path[i]);
-            }
-        } else {
-            printf("Failed to generate Merkle proof for Transaction 1\n");
+        // Step 7: Now dequeue
+        Transaction dequeued;
+        if (dequeue(queue, &dequeued)) 
+        {
+            printf("\nDequeued: ID %d, Amount Rs%.2f\n", dequeued.transaction_id, dequeued.amount);
         }
+
+        // Step 8: Display after dequeue
+        displayQueue(queue);
 
         // Cleanup Merkle Tree
         free_merkle_tree(tree->root);
