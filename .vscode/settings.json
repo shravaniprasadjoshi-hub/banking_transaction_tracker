@@ -1,6 +1,7 @@
 {
     "files.associations": {
         "merkle.h": "c",
-        "verification.h": "c"
+        "verification.h": "c",
+        "ctype.h": "c"
     }
 }

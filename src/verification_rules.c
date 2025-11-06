@@ -1,6 +1,7 @@
 #include "verification_rules.h"
 #include <time.h>
 #include <string.h>
+#include <ctype.h>
 
 ValidationResult validate_transaction_rules(Transaction* trans) 
 {
