@@ -4,7 +4,7 @@
 #include "verification.h"
 #include "verification_rules.h" 
 #include "queue.h"
-/#include "merkle.h"
+#include "merkle.h"
 
 // verify if Merkle root matches - this is for data integrity
 int verify_data_integrity(Queue* queue, const char* stored_merkle_root) 
