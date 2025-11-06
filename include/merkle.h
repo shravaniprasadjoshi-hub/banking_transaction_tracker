@@ -12,6 +12,7 @@ typedef struct MerkleNode {
 
 typedef struct MerkleTree {
     MerkleNode* root;
+    int leaf_count;
 } MerkleTree;
 
 // Core Merkle functions
