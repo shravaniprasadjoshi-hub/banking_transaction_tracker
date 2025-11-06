@@ -11,7 +11,6 @@ typedef enum {
     INVALID_TRANSACTION // transaction failed business rules
 } VerificationResult;
 
-/*
 // rules validation results
 typedef enum {
     TRANSACTION_VALID,
@@ -21,7 +20,6 @@ typedef enum {
     INVALID_DATE,
     INVALID_DESCRIPTION
 } ValidationResult;
- */
 
 // main verification function
 VerificationResult verify_transaction_validity(Queue* queue, const char* stored_root, int transaction_id);
@@ -30,10 +28,12 @@ VerificationResult verify_transaction_validity(Queue* queue, const char* stored_
 int verify_data_integrity(Queue* queue, const char* stored_merkle_root);
 
 // Merkle proof
-VerificationResult verify_transaction_inclusion(Queue* queue, const char* stored_root, int transaction_id);
-/*
+// VerificationResult verify_transaction_inclusion(Queue* queue, const char* stored_root, int transaction_id);
+
+
 // to verify rules
 ValidationResult validate_transaction_rules(Transaction* trans);
+/*
 int is_amount_valid(double amount);
 int is_customer_valid(int customer_id);
 int is_duplicate_transaction(Queue* queue, Transaction* new_trans);
