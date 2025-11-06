@@ -1,5 +1,6 @@
 #ifndef VERIFICATION_RULES_H
 #define VERIFICATION_RULES_H
+#include <ctype.h>
 
 #include "queue.h"
 
