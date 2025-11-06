@@ -10,77 +10,49 @@
 int verify_data_integrity(Queue* queue, const char* stored_merkle_root) 
 {
     printf("verifying data integrity\n");
+
+    if (queue == NULL || stored_merkle_root == NULL) 
+        return 0;
     
     // get current Merkle root from the tree builder
     MerkleTree* current_tree = build_merkle_tree(queue);
+
+    if (!current_tree || !current_tree->root) 
+    {
+        // no tree -> treat as tampered / invalid
+        if (current_tree) {
+            free(current_tree);
+        }
+        return 0;
+    }
+    
     char* current_root = get_merkle_root(current_tree);
+
+    if (current_root == NULL) 
+    {
+        // cleanup tree
+        free_merkle_tree(current_tree->root);
+        free(current_tree);
+        return 0;
+    }
     
     printf("Stored Root: %s\n", stored_merkle_root);
     printf("Current Root: %s\n", current_root);
     
     int result = (strcmp(stored_merkle_root, current_root) == 0);
     
+    free(current_root);
     free_merkle_tree(current_tree->root);
     free(current_tree);
     
     return result;
 }
 
-// verify specific transaction inclusion using Merkle proof
-VerificationResult verify_transaction_inclusion(Queue* queue, const char* stored_root, int transaction_id) 
-{
-    printf("verifying transaction %d inclusion\n", transaction_id);
-    
-    // 1. first we verify overall data integrity
-    if (!verify_data_integrity(queue, stored_root)) 
-    {
-        return TAMPERED; // if no integrity, then transaction is tampered
-    }
-    
-    // 2. then we check if transaction exists in the queue
-    Transaction* target_transaction = find_transaction_by_id(queue, transaction_id);
-    if (target_transaction == NULL) 
-    {
-        return TRANSACTION_NOT_FOUND;
-    }
-    
-    // 3. then we validate transaction against rules
-    ValidationResult rule_check = validate_transaction_rules(target_transaction);
-    if (rule_check != TRANSACTION_VALID) 
-    {
-        return INVALID_TRANSACTION;
-    }
-    
-    // 4. we generate and verify Merkle proof (to use functions from member 2)
-    char* proof_path[32];
-    int path_length = 0;
-    
-    if (generate_merkle_proof(queue, transaction_id, proof_path, &path_length)) 
-    {
-        char transaction_hash[65];
-        calculate_transaction_hash(target_transaction, transaction_hash);
-        
-        int proof_valid = validate_merkle_proof(transaction_hash, proof_path, path_length, stored_root);
-        
-        // free memory of proof_path 
-        for (int i = 0; i < path_length; i++) 
-        {
-            free(proof_path[i]);
-        }
-        
-        if (proof_valid)
-            return VALID; 
-        else
-            return INVALID_PROOF;
-    }
-    
-    return INVALID_PROOF;
-}
-
 // transaction validation
 VerificationResult verify_transaction_validity(Queue* queue, const char* stored_root, int transaction_id) 
 {
-    printf("\ntransaction validation\n");
+    if (queue == NULL || stored_root == NULL) 
+        return TRANSACTION_NOT_FOUND;
     
     // finding transaction
     Transaction* transaction = find_transaction_by_id(queue, transaction_id);
@@ -91,17 +63,17 @@ VerificationResult verify_transaction_validity(Queue* queue, const char* stored_
     }
     
     // checking rules
-    printf("1. checking rules");
+    printf("\n1. checking rules");
     ValidationResult rules_result = validate_transaction_rules(transaction);
     if (rules_result != TRANSACTION_VALID) 
     {
-        printf("FAILED - business rules invalid\n");
+        printf("FAILED - rules invalid\n");
         return INVALID_TRANSACTION;
     }
     printf("PASSED\n");
     
     // checking data integrity
-    printf("2. checking data integrity");
+    printf("\n2. checking data integrity");
     if (!verify_data_integrity(queue, stored_root)) 
     {
         printf("FAILED - transaction data tampered\n");
@@ -110,18 +82,23 @@ VerificationResult verify_transaction_validity(Queue* queue, const char* stored_
     printf("PASSED\n");
     
     // Merkle proof 
-    printf("3. verifying Merkle proof");
+    printf("\n3. verifying Merkle proof");
     char* proof_path[32];
     int path_length = 0;
-    
+
+    // generate Merkle proof for this transaction
     if (generate_merkle_proof(queue, transaction_id, proof_path, &path_length)) 
     {
+        // calculate hash of the target transaction
         char transaction_hash[65];
         calculate_transaction_hash(transaction, transaction_hash);
         
+        printf("generated proof with %d steps - ", path_length);
+        
+        // validate the Merkle proof
         int proof_valid = validate_merkle_proof(transaction_hash, proof_path, path_length, stored_root);
         
-        // free memory of proof_path 
+        // free proof path memory
         for (int i = 0; i < path_length; i++) 
         {
             free(proof_path[i]);
@@ -130,13 +107,20 @@ VerificationResult verify_transaction_validity(Queue* queue, const char* stored_
         if (proof_valid) 
         {
             printf("PASSED\n");
-            printf("ALL CHECKS PASSED - Transaction is valid\n");
+            printf("\nALL CHECKS PASSED - Transaction is valid\n");
             return VALID;
         }
+        else 
+        {
+            printf("FAILED - proof invalid\n");
+            return INVALID_PROOF;
+        }
     }
-    
-    printf("FAILED - Merkle proof invalid\n");
-    return INVALID_PROOF;
+    else 
+    {
+        printf("FAILED - could not generate proof\n");
+        return INVALID_PROOF;
+    }
 }
 
 // find transaction by ID in queue
