@@ -2,6 +2,7 @@
 #include <time.h>
 #include <string.h>
 #include <ctype.h>
+#include <stdlib.h>
 
 ValidationResult validate_transaction_rules(Transaction* trans) 
 {
@@ -21,7 +22,16 @@ ValidationResult validate_transaction_rules(Transaction* trans)
     }
     
     // rule 3: Valid date format
-    if (strlen(trans->date) != 10 || trans->date[4] != '-' || trans->date[7] != '-') 
+    if (strlen(trans->date) != 10 || 
+        trans->date[4] != '-' || 
+        trans->date[7] != '-' ||
+        ({ 
+            char day_str[3] = { trans->date[8], trans->date[9], '\0' };
+            char month_str[3] = { trans->date[5], trans->date[6], '\0' };
+            int day = atoi(day_str);
+            int month = atoi(month_str);
+            (day < 1 || day > 31 || month < 1 || month > 12);
+        }))
     {
         return INVALID_DATE;
     }
